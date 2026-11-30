@@ -1,9 +1,10 @@
 local conform = require("conform")
 local jump = require("jump")
 local miniDiff = require("mini.diff")
+local oil = require("oil")
+local quicker = require("quicker")
 local treesj = require("treesj")
 local whichKey = require("which-key")
-local quicker = require("quicker")
 
 local artio = {
   core = require("artio"),
@@ -96,6 +97,10 @@ whichKey.add({
   { "<leader>jd", mode = "n", jj.diff.diff_current,    desc = "Diff current against revision" },
   { "<leader>jo", mode = "n", miniDiff.toggle_overlay, desc = "Toggle diff overlay" },
   { "<leader>jq", mode = "n", exportDiffHunks,         desc = "Export diff hunks to quickfix" },
+})
+
+whichKey.add({
+  { "-", mode = "n", oil.open, desc = "Open file manager (Oil)" },
 })
 
 whichKey.add({
