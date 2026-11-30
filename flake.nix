@@ -115,6 +115,7 @@
                 neovim-nightly-overlay.overlays.default
 
                 (import ./overlays/android-studio-canary.nix)
+                (import ./overlays/build-brief.nix)
                 (import ./overlays/figx.nix { src = figx-src; })
                 (import ./overlays/kotlin-lsp.nix)
                 (import ./overlays/openlogi.nix { flake = openlogi; })
@@ -144,6 +145,18 @@
         };
     in
     {
+      # Packages maintained in this repo, exposed so nix-update can bump them.
+      packages.x86_64-linux =
+        let
+          pkgs = import nixpkgs {
+            system = "x86_64-linux";
+            overlays = [ (import ./overlays/build-brief.nix) ];
+          };
+        in
+        {
+          inherit (pkgs) build-brief;
+        };
+
       nixosConfigurations = {
         sindrenm-framework = mkHost "sindrenm-framework";
         sindrenm-home-nixos = mkHost "sindrenm-home-nixos";

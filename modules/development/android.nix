@@ -11,6 +11,7 @@
       home.packages = with pkgs; [
         android-cli
         android-tools
+        build-brief
         (androidStudioPackages.canary.override tilingWmOverrides)
         (androidStudioPackages.stable.override tilingWmOverrides)
       ];

@@ -1,0 +1,54 @@
+name: Update build-brief
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-build-brief
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Check for a new release
+    runs-on: ubuntu-latest
+
+    env:
+      # See update-android-studio-canary.yml: PRs opened with the default GITHUB_TOKEN don't trigger ci.yml.
+      TOKEN: ${{ secrets.ANDROID_STUDIO_UPDATE_TOKEN || github.token }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ env.TOKEN }}
+
+      - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Bumps version, src hash and vendorHash in pkgs/build-brief.nix to the latest GitHub release, then builds it.
+      - name: Update package
+        id: update
+        run: |
+          old=$(nix eval --raw .#build-brief.version)
+          nix run nixpkgs#nix-update -- --flake --build build-brief
+          new=$(nix eval --raw .#build-brief.version)
+          echo "version=$new" >> "$GITHUB_OUTPUT"
+          if [ "$old" != "$new" ]; then echo "updated=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Open pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ env.TOKEN }}
+          branch: automation/update-build-brief
+          delete-branch: true
+          commit-message: "chore(build-brief): update to ${{ steps.update.outputs.version }}"
+          title: "chore(build-brief): update to ${{ steps.update.outputs.version }}"
+          body: Updates `pkgs/build-brief.nix` to [v${{ steps.update.outputs.version }}](https://github.com/static-var/build-brief/releases/tag/v${{ steps.update.outputs.version }}).
