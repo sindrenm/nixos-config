@@ -6,11 +6,11 @@ final: prev:
 # When updating, fetch the latest entry from https://jb.gg/android-studio-releases-list.json, and
 # update version/url/sha256Hash below.
 let
-  version = "2026.3.1.4"; # "Android Studio Stingray 1 | 2026.3.1 Canary 4"
+  version = "2026.3.1.5"; # "Android Studio Stingray 1 | 2026.3.1 Canary 5"
   sources = {
     x86_64-linux = {
-      url = "https://edgedl.me.gvt1.com/android/studio/ide-zips/${version}/android-studio-stingray1-canary4-linux.tar.gz";
-      sha256Hash = "32470a1fcaef73906b09b69ee91b446f2169c35ad79a925ca130ab2201b4322a";
+      url = "https://edgedl.me.gvt1.com/android/studio/ide-zips/${version}/android-studio-stingray1-canary5-linux.tar.gz";
+      sha256Hash = "ddcbd36d4e32588c0b20436728cbdcaaec6d699199dd07ea53358ace15bada1b";
     };
   };
   inherit (prev.androidStudioPackages.canary) pname meta;
